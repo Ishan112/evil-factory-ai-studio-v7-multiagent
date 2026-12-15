@@ -1,0 +1,108 @@
+{
+  "ceo_status": "ONLINE_AND_INDEXED",
+  "last_updated": "2026-12-15 19:44 UTC",
+  "total_files": 25,
+  "files": [
+    {
+      "path": ".gitignore",
+      "size_kb": 0.06
+    },
+    {
+      "path": "README.md",
+      "size_kb": 0.04
+    },
+    {
+      "path": "project.godot",
+      "size_kb": 0.42
+    },
+    {
+      "path": "setup_repo.py",
+      "size_kb": 4.86
+    },
+    {
+      "path": "store_assets/play_store_listing.md",
+      "size_kb": 0.11
+    },
+    {
+      "path": "assets/audio/music/boss_arena_loop.wav",
+      "size_kb": 43.11
+    },
+    {
+      "path": "assets/audio/sfx/bomb_explosion.wav",
+      "size_kb": 43.11
+    },
+    {
+      "path": "assets/audio/sfx/boss_hit.wav",
+      "size_kb": 43.11
+    },
+    {
+      "path": "assets/sprites/app_icon.png",
+      "size_kb": 0.35
+    },
+    {
+      "path": "assets/sprites/bomb_classic.png",
+      "size_kb": 0.09
+    },
+    {
+      "path": "assets/sprites/boss_kraken.png",
+      "size_kb": 0.2
+    },
+    {
+      "path": "assets/sprites/player_hero.png",
+      "size_kb": 0.1
+    },
+    {
+      "path": "scripts/autoload/dlc_manager.gd",
+      "size_kb": 0.25
+    },
+    {
+      "path": "scripts/autoload/game_state.gd",
+      "size_kb": 0.21
+    },
+    {
+      "path": "scripts/ui/main_menu.gd",
+      "size_kb": 0.31
+    },
+    {
+      "path": "scripts/bosses/base_boss.gd",
+      "size_kb": 0.26
+    },
+    {
+      "path": "scripts/bosses/kraken_boss.gd",
+      "size_kb": 0.17
+    },
+    {
+      "path": "scripts/player/player.gd",
+      "size_kb": 0.21
+    },
+    {
+      "path": "scripts/bombs/base_bomb.gd",
+      "size_kb": 0.16
+    },
+    {
+      "path": "scripts/bombs/remote_mine.gd",
+      "size_kb": 0.13
+    },
+    {
+      "path": ".github/workflows/ceo-studio-and-apk.yml",
+      "size_kb": 3.93
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/dlc_manifest.json",
+      "size_kb": 0.11
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/assets/boss_cyber_hydra.png",
+      "size_kb": 0.2
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/assets/cyber_abyss_theme.wav",
+      "size_kb": 43.11
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/scripts/cyber_hydra_boss.gd",
+      "size_kb": 0.1
+    }
+  ],
+  "last_reply": "Repo unpacked & indexed! Ready for commands."
+}
