@@ -1,7 +1,8 @@
-import os, json, struct, zlib, math, random, wave
+import os, json, struct, zlib, math, wave
 
 FILES = {
     ".gitignore": ".godot/\n*.import\nexport_presets.cfg\nbuilds/\n__pycache__/\n*.pyc\n",
+    "index.html": '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=./dashboard/index.html"></head><body><script>location.replace("./dashboard/index.html");</script></body></html>\n',
     "project.godot": 'config_version=5\n\n[application]\nconfig/name="Evil Factory Remake"\nrun/main_scene="res://scenes/ui/main_menu.tscn"\nconfig/features=PackedStringArray("4.3", "Mobile")\n\n[autoload]\nGameState="*res://scripts/autoload/game_state.gd"\nDLCManager="*res://scripts/autoload/dlc_manager.gd"\n\n[display]\nwindow/size/viewport_width=720\nwindow/size/viewport_height=1280\nwindow/handheld/orientation=1\n\n[physics]\ncommon/physics_ticks_per_second=120\n',
     "scripts/player/player.gd": 'extends CharacterBody2D\n@export var move_speed: float = 320.0\nfunc _physics_process(_delta: float) -> void:\n\tvelocity = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") * move_speed\n\tmove_and_slide()\n',
     "scripts/bombs/base_bomb.gd": 'extends Area2D\n@export var fuse_time: float = 2.0\n@export var damage: int = 25\nfunc _ready() -> void:\n\tawait get_tree().create_timer(fuse_time).timeout\n\tqueue_free()\n',
@@ -18,6 +19,23 @@ FILES = {
     "dlc_packs/dlc_01_cyber_abyss/scenes/arena_dlc_cyber_abyss.tscn": '[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://dlc_packs/dlc_01_cyber_abyss/scripts/cyber_hydra_boss.gd" id="1"]\n[node name="ArenaDLCCyberAbyss" type="Node2D"]\n[node name="CyberHydra" type="CharacterBody2D" parent="."]\nscript = ExtResource("1")\n',
     "store_assets/play_store_listing.md": "# Bomb Foundry: Boss Rush Arcade\n100% original zero-copyright mobile arcade with hot-mountable .pck DLC expansions.\n",
     "studio/__init__.py": "",
+    "studio/indexer.py": '''import os
+from datetime import datetime, timezone
+
+def build_repo_index(root_dir):
+    files = []
+    for r, dirs, fns in os.walk(root_dir):
+        dirs[:] = [d for d in dirs if d not in {".git", "__pycache__", ".godot"}]
+        for fn in sorted(fns):
+            full = os.path.join(r, fn)
+            rel = os.path.relpath(full, root_dir)
+            files.append({
+                "path": rel,
+                "size_kb": round(os.path.getsize(full) / 1024, 2),
+                "indexed_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+            })
+    return {"total_files": len(files), "files": files}
+''',
     "studio/llm/__init__.py": "",
     "studio/llm/ai_router.py": '''import json, os, urllib.request
 
@@ -73,6 +91,7 @@ class CEOAIRouter:
 ''',
     "studio/ceo.py": '''import json, os, sys
 from datetime import datetime, timezone
+from indexer import build_repo_index
 from llm.ai_router import CEOAIRouter
 from workers.roster import WORKERS
 
@@ -81,14 +100,7 @@ STATE_PATH = os.path.join(ROOT, "dashboard", "studio_state.json")
 
 def run(cmd=""):
     router = CEOAIRouter()
-    files = []
-    for r, dirs, fns in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in {".git", "__pycache__"}]
-        for fn in sorted(fns):
-            full = os.path.join(r, fn)
-            rel = os.path.relpath(full, ROOT)
-            files.append({"path": rel, "size_kb": round(os.path.getsize(full) / 1024, 2)})
-
+    repo_index = build_repo_index(ROOT)
     history = []
     if os.path.exists(STATE_PATH):
         try:
@@ -96,20 +108,20 @@ def run(cmd=""):
         except Exception:
             pass
     if not history:
-        history = [{"sender": "CEO", "provider": "Studio Core", "time": "Live", "text": "Studio live hai! Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash ready hai."}]
+        history = [{"sender": "CEO", "provider": "Studio Core", "time": "Live", "text": "Studio & Live Indexer active! Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash ready hai."}]
 
     prompt = cmd.strip() or os.getenv("CEO_USER_PROMPT", "").strip()
     if prompt:
         history.append({"sender": "You", "provider": "Prompt", "time": "Now", "text": prompt})
-        res = router.ask(f"You are CEO of Evil Factory Remake ({len(files)} files indexed). Reply concisely.", prompt)
+        res = router.ask(f"You are CEO of Evil Factory Remake ({repo_index['total_files']} files indexed). Reply concisely.", prompt)
         history.append({"sender": "CEO", "provider": res["provider"], "time": "Now", "text": res["reply"]})
 
     state = {
         "ceo_status": "ONLINE_AND_INDEXED",
         "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "total_files": len(files),
+        "total_files": repo_index["total_files"],
         "employees": WORKERS,
-        "files": files,
+        "files": repo_index["files"],
         "ceo_chat_history": history
     }
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
@@ -123,11 +135,11 @@ if __name__ == "__main__":
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evil Factory AI Studio — CEO Hub</title>
+<title>Evil Factory AI Studio — CEO & Live Index</title>
 <style>
 body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:0;padding:14px}
 .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-bottom:10px}
-input,select,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
+input,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
 button{background:#238636;border:none;font-weight:600;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 </style>
@@ -150,7 +162,7 @@ button{background:#238636;border:none;font-weight:600;cursor:pointer}
 <h3>AI Studio Workers (10)</h3>
 <div class="grid" id="workers"></div>
 <h3>Indexed Repo Files (<span id="fcount">0</span>)</h3>
-<div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:220px;overflow-y:auto"></div>
+<div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:240px;overflow-y:auto"></div>
 <script>
 let data = {ceo_chat_history:[], employees:[], files:[]};
 function saveCfg(){
@@ -223,4 +235,5 @@ make_wav("assets/audio/sfx/bomb_explosion.wav", 85.0)
 make_wav("assets/audio/sfx/boss_hit.wav", 260.0)
 make_wav("assets/audio/music/boss_arena_loop.wav", 110.0)
 make_wav("dlc_packs/dlc_01_cyber_abyss/assets/cyber_abyss_theme.wav", 146.8)
-print("Full Studio + Game + DLC + Dashboard generated!")
+print("All files including root index.html, dashboard/index.html & studio/indexer.py generated!")
+
