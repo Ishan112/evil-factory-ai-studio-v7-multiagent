@@ -1,6 +1,6 @@
 {
   "ceo_status": "ONLINE_AND_INDEXED",
-  "last_updated": "2026-12-15 19:54 UTC",
+  "last_updated": "2026-12-15 20:06 UTC",
   "total_files": 38,
   "employees": [
     {
@@ -78,192 +78,192 @@
     {
       "path": ".gitignore",
       "size_kb": 0.06,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "README.md",
       "size_kb": 0.04,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "index.html",
       "size_kb": 0.18,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "project.godot",
       "size_kb": 0.42,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "setup_repo.py",
       "size_kb": 16.06,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "store_assets/play_store_listing.md",
       "size_kb": 0.11,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/audio/music/boss_arena_loop.wav",
       "size_kb": 43.11,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/audio/sfx/bomb_explosion.wav",
       "size_kb": 43.11,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/audio/sfx/boss_hit.wav",
       "size_kb": 43.11,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/sprites/app_icon.png",
       "size_kb": 0.35,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/sprites/bomb_classic.png",
       "size_kb": 0.09,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/sprites/boss_kraken.png",
       "size_kb": 0.2,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "assets/sprites/player_hero.png",
       "size_kb": 0.1,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scenes/levels/arena_01_foundry.tscn",
       "size_kb": 0.23,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scenes/ui/main_menu.tscn",
       "size_kb": 0.17,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dashboard/index.html",
       "size_kb": 4.04,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dashboard/studio_state.json",
-      "size_kb": 5.02,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "size_kb": 6.78,
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/__init__.py",
       "size_kb": 0.0,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/ceo.py",
       "size_kb": 1.68,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/indexer.py",
       "size_kb": 0.61,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/llm/__init__.py",
       "size_kb": 0.0,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/llm/ai_router.py",
       "size_kb": 2.12,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/workers/__init__.py",
       "size_kb": 0.0,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "studio/workers/roster.py",
       "size_kb": 1.44,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/autoload/dlc_manager.gd",
       "size_kb": 0.25,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/autoload/game_state.gd",
       "size_kb": 0.21,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/ui/main_menu.gd",
       "size_kb": 0.31,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/bosses/base_boss.gd",
       "size_kb": 0.26,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/bosses/kraken_boss.gd",
       "size_kb": 0.17,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/player/player.gd",
       "size_kb": 0.21,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/bombs/base_bomb.gd",
       "size_kb": 0.16,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "scripts/bombs/remote_mine.gd",
       "size_kb": 0.13,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": ".github/workflows/ceo-studio-and-apk.yml",
       "size_kb": 1.05,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/dlc_manifest.json",
       "size_kb": 0.11,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/assets/boss_cyber_hydra.png",
       "size_kb": 0.2,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/assets/cyber_abyss_theme.wav",
       "size_kb": 43.11,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/scenes/arena_dlc_cyber_abyss.tscn",
       "size_kb": 0.26,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     },
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/scripts/cyber_hydra_boss.gd",
       "size_kb": 0.1,
-      "indexed_at": "2026-12-15 19:54 UTC"
+      "indexed_at": "2026-12-15 20:06 UTC"
     }
   ],
   "ceo_chat_history": [
