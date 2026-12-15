@@ -30,7 +30,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CEO_USER_PROMPT: ${{ github.event.inputs.ceo_command }}
         run: |
-          python3 -c '
+          python3 - << 'EOF'
           import os, json, urllib.request
           from datetime import datetime, timezone
 
@@ -40,18 +40,27 @@ jobs:
               dirs[:] = [d for d in dirs if d not in {".git", "__pycache__"}]
               for fn in sorted(fns):
                   p = os.path.relpath(os.path.join(r, fn), ".")
-                  files.append({"path": p, "size_kb": round(os.path.getsize(p)/1024, 2)})
+                  files.append({"path": p, "size_kb": round(os.path.getsize(p) / 1024, 2)})
 
           cmd = os.getenv("CEO_USER_PROMPT", "").strip()
           reply = "Repo unpacked & indexed! Ready for commands."
           g_key = os.getenv("GEMINI_API_KEY", "").strip()
-          agents = json.loads(os.getenv("FREELLMAPI_AGENTS", "[]") or "[]")
+          raw_agents = os.getenv("FREELLMAPI_AGENTS", "").strip()
+          agents = json.loads(raw_agents) if raw_agents else []
 
           if cmd:
               for ag in agents:
                   try:
-                      req = urllib.request.Request(ag["url"], data=json.dumps({"model": ag.get("model","auto"), "messages":[{"role":"user","content":cmd}]}).encode(), headers={"Content-Type":"application/json", **({"Authorization":f"Bearer {ag[\"key\"]}"} if ag.get("key") else {})})
-                      reply = json.loads(urllib.request.urlopen(req, timeout=20).read())["choices"][0]["message"]["content"]
+                      headers = {"Content-Type": "application/json"}
+                      if ag.get("key"):
+                          headers["Authorization"] = f"Bearer {ag['key']}"
+                      payload = json.dumps({
+                          "model": ag.get("model", "auto"),
+                          "messages": [{"role": "user", "content": cmd}]
+                      }).encode("utf-8")
+                      req = urllib.request.Request(ag["url"], data=payload, headers=headers)
+                      res = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+                      reply = res["choices"][0]["message"]["content"]
                       break
                   except Exception:
                       pass
@@ -59,8 +68,11 @@ jobs:
                   if g_key:
                       for gm in ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.0-flash"]:
                           try:
-                              req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={g_key}", data=json.dumps({"contents":[{"parts":[{"text":cmd}]}]}).encode(), headers={"Content-Type":"application/json"})
-                              reply = json.loads(urllib.request.urlopen(req, timeout=20).read())["candidates"][0]["content"]["parts"][0]["text"]
+                              url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={g_key}"
+                              payload = json.dumps({"contents": [{"parts": [{"text": cmd}]}]}).encode("utf-8")
+                              req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+                              res = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+                              reply = res["candidates"][0]["content"]["parts"][0]["text"]
                               break
                           except Exception:
                               pass
@@ -72,9 +84,9 @@ jobs:
               "files": files,
               "last_reply": reply
           }
-          with open("dashboard/studio_state.json", "w") as f:
+          with open("dashboard/studio_state.json", "w", encoding="utf-8") as f:
               json.dump(state, f, indent=2)
-          '
+          EOF
 
       - name: Commit All Folders to Repo
         run: |
@@ -83,4 +95,3 @@ jobs:
           git add .
           git diff --staged --quiet || git commit -m "chore: auto-unpacked all project folders & indexed repo"
           git push
-
