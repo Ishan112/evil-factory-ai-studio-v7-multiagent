@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://dlc_packs/dlc_01_cyber_abyss/scripts/cyber_hydra_boss.gd" id="1"]
+[node name="ArenaDLCCyberAbyss" type="Node2D"]
+[node name="CyberHydra" type="CharacterBody2D" parent="."]
+script = ExtResource("1")

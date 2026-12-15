@@ -1,7 +1,7 @@
 {
   "ceo_status": "ONLINE_AND_INDEXED",
-  "last_updated": "2026-12-15 19:45 UTC",
-  "total_files": 27,
+  "last_updated": "2026-12-15 19:49 UTC",
+  "total_files": 36,
   "files": [
     {
       "path": ".gitignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": "setup_repo.py",
-      "size_kb": 4.86
+      "size_kb": 15.38
     },
     {
       "path": "store_assets/play_store_listing.md",
@@ -52,12 +52,44 @@
       "size_kb": 0.1
     },
     {
+      "path": "scenes/levels/arena_01_foundry.tscn",
+      "size_kb": 0.23
+    },
+    {
+      "path": "scenes/ui/main_menu.tscn",
+      "size_kb": 0.17
+    },
+    {
       "path": "dashboard/index.html",
-      "size_kb": 18.73
+      "size_kb": 4.04
     },
     {
       "path": "dashboard/studio_state.json",
-      "size_kb": 2.23
+      "size_kb": 2.38
+    },
+    {
+      "path": "studio/__init__.py",
+      "size_kb": 0.0
+    },
+    {
+      "path": "studio/ceo.py",
+      "size_kb": 1.87
+    },
+    {
+      "path": "studio/llm/__init__.py",
+      "size_kb": 0.0
+    },
+    {
+      "path": "studio/llm/ai_router.py",
+      "size_kb": 2.12
+    },
+    {
+      "path": "studio/workers/__init__.py",
+      "size_kb": 0.0
+    },
+    {
+      "path": "studio/workers/roster.py",
+      "size_kb": 1.44
     },
     {
       "path": "scripts/autoload/dlc_manager.gd",
@@ -106,6 +138,10 @@
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/assets/cyber_abyss_theme.wav",
       "size_kb": 43.11
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/scenes/arena_dlc_cyber_abyss.tscn",
+      "size_kb": 0.26
     },
     {
       "path": "dlc_packs/dlc_01_cyber_abyss/scripts/cyber_hydra_boss.gd",

@@ -1,385 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evil Factory AI Studio — Multi-Agent CEO Command & Live Index</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 14px; }
-    .badge { background: #238636; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    .tab-btn.active { background: #1f6feb; color: #fff; border-color: #1f6feb; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; }
-    .dept { font-size: 11px; text-transform: uppercase; color: #58a6ff; font-weight: 700; margin-bottom: 4px; }
-    .role { color: #8b949e; font-size: 12px; margin: 4px 0 8px; }
-    .bar-bg { background: #21262d; height: 7px; border-radius: 4px; overflow: hidden; margin: 6px 0; }
-    .bar-fill { background: #3fb950; height: 100%; }
-    .status { font-size: 11px; font-weight: bold; color: #3fb950; }
-    .output { font-size: 12px; color: #c9d1d9; margin-top: 6px; }
-    .chat-box { background: #010409; border: 1px solid #30363d; border-radius: 10px; padding: 12px; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
-    .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.45; max-width: 90%; white-space: pre-wrap; }
-    .msg.ceo { background: #161b22; border: 1px solid #30363d; align-self: flex-start; }
-    .msg.user { background: #1f6feb; color: #fff; align-self: flex-end; }
-    .msg-meta { font-size: 10px; opacity: 0.75; margin-bottom: 4px; font-weight: 600; }
-    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input, select, textarea { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font-size: 13px; }
-    input[type="text"], input[type="password"] { flex: 1; min-width: 180px; }
-    button.primary { background: #238636; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; padding: 8px 12px; font-size: 12px; cursor: pointer; }
-    button.danger { background: #da3633; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #161b22; border-radius: 8px; overflow: hidden; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #30363d; }
-    th { background: #21262d; color: #8b949e; }
-    .logs { background: #010409; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; max-height: 220px; overflow-y: auto; }
-    .api-drawer { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .agent-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; background: #0d1117; padding: 8px; border-radius: 8px; border: 1px solid #30363d; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evil Factory AI Studio — CEO Hub</title>
+<style>
+body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:0;padding:14px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-bottom:10px}
+input,select,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
+button{background:#238636;border:none;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+</style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <h2 style="margin:0;">Evil Factory AI Studio — CEO Command Hub</h2>
-      <small id="meta" style="color:#8b949e;">Loading live studio index...</small>
-    </div>
-    <span class="badge" id="copyrightBadge">0% Copyright | DLC Ready</span>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('chatTab', this)">CEO Command & QnA Chat</button>
-    <button class="tab-btn" onclick="switchTab('indexTab', this)">Live Repo Index (<span id="indexCount">0</span>)</button>
-    <button class="tab-btn" onclick="switchTab('workersTab', this)">AI Workers (<span id="workerCount">0</span>)</button>
-    <button class="tab-btn" onclick="switchTab('logsTab', this)">System Logs</button>
-  </div>
-
-  <!-- TAB 1: CEO CHAT & MULTI-AGENT CONFIG -->
-  <div id="chatTab" class="panel active">
-    <div class="api-drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <strong>AI Fallback Chain: Unlimited FreeLLMAPI Agents -> Gemini 3.5 / 3.0 Flash</strong>
-        <button class="secondary" onclick="toggleApiBox()">Configure Agents & Gemini</button>
-      </div>
-      <div id="apiFields" style="display:none;margin-top:10px;">
-        <div style="margin-bottom:8px;font-size:12px;color:#58a6ff;font-weight:600;">1. FreeLLMAPI Multi-Agent Fallback List (Tried in exact order)</div>
-        <div id="agentsContainer"></div>
-        <button class="secondary" onclick="addAgentRow()" style="margin-bottom:12px;">+ Add Another FreeLLMAPI Agent</button>
-
-        <div style="margin-bottom:8px;font-size:12px;color:#58a6ff;font-weight:600;">2. Normal Gemini Fallback (Gemini 3.5 Flash -> 3.5 Flash-Lite -> 3.0 Flash)</div>
-        <div class="input-row" style="margin-bottom:10px;">
-          <input type="password" id="geminiKey" placeholder="Gemini API Key (AIza...)" />
-          <select id="geminiModel">
-            <option value="gemini-3.5-flash">gemini-3.5-flash (Primary Gemini)</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-            <option value="gemini-3.0-flash">gemini-3.0-flash</option>
-            <option value="gemini-flash-latest">gemini-flash-latest</option>
-          </select>
-        </div>
-
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="primary" onclick="saveKeys()">Save Multi-Agent Chain</button>
-          <small style="color:#8b949e;">Gemini 2.5 is completely disabled. Keys stay locally in your browser.</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="chat-box" id="chatMessages"></div>
-
-    <div class="input-row">
-      <input type="text" id="userPrompt" placeholder="CEO ko command dein (e.g. 'DLC 2 Lava Fortress banao') ya koi bug/issue puchhein..." onkeydown="if(event.key==='Enter') sendToCEO()" />
-      <button class="primary" onclick="sendToCEO()">Send to CEO</button>
-    </div>
-    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-      <button class="secondary" onclick="quickPrompt('Poore project ka status aur indexed files explain karo')">Project Status QnA</button>
-      <button class="secondary" onclick="quickPrompt('DLC 2 ke liye naya boss aur weapon design plan banao')">Order DLC 2</button>
-      <button class="secondary" onclick="quickPrompt('Godot mobile APK export mein koi issue aaye toh kaise fix karein?')">Troubleshoot Export</button>
-    </div>
-  </div>
-
-  <!-- TAB 2: LIVE REPO INDEXING -->
-  <div id="indexTab" class="panel">
-    <div class="grid" id="categorySummary"></div>
-    <div class="input-row" style="margin-bottom:10px;">
-      <input type="text" id="indexSearch" placeholder="Search indexed files (e.g. dlc, boss, .wav, .gd)..." oninput="renderIndexTable()" />
-      <select id="categoryFilter" onchange="renderIndexTable()">
-        <option value="ALL">All Categories</option>
-      </select>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>File Path</th>
-          <th>Category</th>
-          <th>Size (KB)</th>
-          <th>Indexed At</th>
-        </tr>
-      </thead>
-      <tbody id="indexTableBody"></tbody>
-    </table>
-  </div>
-
-  <!-- TAB 3: AI WORKERS -->
-  <div id="workersTab" class="panel">
-    <div class="grid" id="workersGrid"></div>
-  </div>
-
-  <!-- TAB 4: SYSTEM LOGS -->
-  <div id="logsTab" class="panel">
-    <div class="logs" id="logsBox"></div>
-  </div>
-
-  <script>
-    let studioData = null;
-    let localChat = [];
-
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
+<h2>Evil Factory AI Studio — CEO & 10 Workers</h2>
+<p id="meta" style="color:#8b949e">Loading studio_state.json...</p>
+<div class="card">
+  <strong>Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash Config</strong><br>
+  <input id="agUrl" placeholder="FreeLLMAPI URL (https://.../v1/chat/completions)" style="width:100%">
+  <input id="agModel" placeholder="FreeLLMAPI Model ID" style="width:48%">
+  <input id="gKey" type="password" placeholder="Gemini API Key (AIza...)" style="width:48%">
+  <button onclick="saveCfg()">Save Keys</button>
+</div>
+<div class="card">
+  <div id="chat" style="max-height:240px;overflow-y:auto;margin-bottom:8px"></div>
+  <input id="prompt" placeholder="CEO ko command dein..." style="width:72%">
+  <button onclick="askCEO()">Send</button>
+</div>
+<h3>AI Studio Workers (10)</h3>
+<div class="grid" id="workers"></div>
+<h3>Indexed Repo Files (<span id="fcount">0</span>)</h3>
+<div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:220px;overflow-y:auto"></div>
+<script>
+let data = {ceo_chat_history:[], employees:[], files:[]};
+function saveCfg(){
+  localStorage.setItem('ag_url', document.getElementById('agUrl').value.trim());
+  localStorage.setItem('ag_model', document.getElementById('agModel').value.trim());
+  localStorage.setItem('g_key', document.getElementById('gKey').value.trim());
+  alert('Saved!');
+}
+async function askCEO(){
+  const p = document.getElementById('prompt'); const txt = p.value.trim(); if(!txt) return; p.value='';
+  data.ceo_chat_history.push({sender:'You', provider:'Live', text:txt}); render();
+  let reply = '', prov = 'CEO Core';
+  const u = localStorage.getItem('ag_url'), m = localStorage.getItem('ag_model')||'auto', gk = localStorage.getItem('g_key');
+  if(u){
+    try{
+      const r = await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m,messages:[{role:'user',content:txt}]})});
+      const j = await r.json(); reply = j.choices[0].message.content; prov = 'FreeLLMAPI ('+m+')';
+    }catch(e){}
+  }
+  if(!reply && gk){
+    for(const gm of ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.0-flash']){
+      try{
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${gk}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:txt}]}]})});
+        const j = await r.json(); reply = j.candidates[0].content.parts[0].text; prov = 'Gemini ('+gm+')'; break;
+      }catch(e){}
     }
-
-    function toggleApiBox() {
-      const box = document.getElementById('apiFields');
-      box.style.display = box.style.display === 'none' ? 'block' : 'none';
-    }
-
-    function addAgentRow(agent = { name: '', url: '', key: '', model: '' }) {
-      const container = document.getElementById('agentsContainer');
-      const idx = container.children.length + 1;
-      const row = document.createElement('div');
-      row.className = 'agent-row';
-      row.innerHTML = `
-        <input type="text" class="ag-name" placeholder="Agent #${idx} Name" value="${agent.name || ''}" style="max-width:130px;" />
-        <input type="text" class="ag-url" placeholder="FreeLLMAPI URL (https://.../v1/chat/completions)" value="${agent.url || ''}" />
-        <input type="password" class="ag-key" placeholder="API Key (Optional)" value="${agent.key || ''}" style="max-width:140px;" />
-        <input type="text" class="ag-model" placeholder="Model ID" value="${agent.model || ''}" style="max-width:150px;" />
-        <button class="danger" onclick="this.parentElement.remove()">X</button>
-      `;
-      container.appendChild(row);
-    }
-
-    function loadSavedKeys() {
-      const container = document.getElementById('agentsContainer');
-      container.innerHTML = '';
-      let savedAgents = [];
-      try {
-        savedAgents = JSON.parse(localStorage.getItem('ef_freellm_agents') || '[]');
-      } catch (e) {}
-      if (savedAgents.length === 0) {
-        addAgentRow({ name: 'Agent 1', url: '', key: '', model: '' });
-        addAgentRow({ name: 'Agent 2', url: '', key: '', model: '' });
-      } else {
-        savedAgents.forEach(a => addAgentRow(a));
-      }
-      document.getElementById('geminiKey').value = localStorage.getItem('ef_gemini_key') || '';
-      document.getElementById('geminiModel').value = localStorage.getItem('ef_gemini_model') || 'gemini-3.5-flash';
-    }
-
-    function saveKeys() {
-      const rows = document.querySelectorAll('#agentsContainer .agent-row');
-      const agents = [];
-      rows.forEach((r, i) => {
-        const url = r.querySelector('.ag-url').value.trim();
-        if (url) {
-          agents.push({
-            name: r.querySelector('.ag-name').value.trim() || `FreeLLM-Agent-${i + 1}`,
-            url,
-            key: r.querySelector('.ag-key').value.trim(),
-            model: r.querySelector('.ag-model').value.trim() || 'auto'
-          });
-        }
-      });
-      localStorage.setItem('ef_freellm_agents', JSON.stringify(agents));
-      localStorage.setItem('ef_gemini_key', document.getElementById('geminiKey').value.trim());
-      localStorage.setItem('ef_gemini_model', document.getElementById('geminiModel').value);
-      alert(`Saved ${agents.length} FreeLLMAPI agent(s) + Gemini 3.5/3.0 Flash fallback!`);
-    }
-
-    function quickPrompt(text) {
-      document.getElementById('userPrompt').value = text;
-      sendToCEO();
-    }
-
-    function renderChat() {
-      const box = document.getElementById('chatMessages');
-      const baseMsgs = (studioData && studioData.ceo_chat_history) ? studioData.ceo_chat_history : [];
-      const allMsgs = [...baseMsgs, ...localChat];
-      box.innerHTML = allMsgs.map(m => `
-        <div class="msg ${m.sender === 'You' ? 'user' : 'ceo'}">
-          <div class="msg-meta">${m.sender} • ${m.provider || ''} • ${m.time || ''}</div>
-          <div>${m.text}</div>
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendToCEO() {
-      const input = document.getElementById('userPrompt');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-
-      const now = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-      localChat.push({ sender: 'You', provider: 'Live Console', time: now, text });
-      renderChat();
-
-      const indexSummary = studioData && studioData.repo_index
-        ? `Total indexed files: ${studioData.repo_index.total_files}. Categories: ${JSON.stringify(studioData.repo_index.categories)}. Sample files: ${studioData.repo_index.files.slice(0, 25).map(f => f.path).join(', ')}`
-        : 'Repository index loading.';
-
-      const systemPrompt = `You are the autonomous CEO of Evil Factory Mobile Remake (Godot 4.3, 120 FPS, console-grade .pck DLCs). ${indexSummary}. Answer the user's command or issue QnA directly, practically, and in their language (Hindi/English).`;
-
-      let agents = [];
-      try { agents = JSON.parse(localStorage.getItem('ef_freellm_agents') || '[]'); } catch (e) {}
-      const gKey = localStorage.getItem('ef_gemini_key') || '';
-      const primaryGModel = localStorage.getItem('ef_gemini_model') || 'gemini-3.5-flash';
-      const geminiChain = Array.from(new Set([primaryGModel, 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.0-flash', 'gemini-flash-latest'])).filter(m => !m.includes('2.5'));
-
-      let replyText = '';
-      let usedProvider = '';
-
-      // 1. Loop through all FreeLLMAPI agents in order
-      for (const ag of agents) {
-        if (!ag.url) continue;
-        try {
-          const headers = { 'Content-Type': 'application/json' };
-          if (ag.key) headers['Authorization'] = `Bearer ${ag.key}`;
-          const res = await fetch(ag.url, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              model: ag.model || 'auto',
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: text }
-              ]
-            })
-          });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const content = data?.choices?.[0]?.message?.content;
-          if (content && content.trim()) {
-            replyText = content.trim();
-            usedProvider = `${ag.name} (${ag.model || 'auto'})`;
-            break;
-          }
-        } catch (err) {
-          console.warn(`Agent ${ag.name} failed, trying next...`, err);
-        }
-      }
-
-      // 2. Fallback to Gemini 3.5 / 3.0 Flash chain (Zero Gemini 2.5!)
-      if (!replyText && gKey) {
-        for (const gm of geminiChain) {
-          try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${gKey}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: `${systemPrompt}\n\nUser: ${text}` }] }]
-              })
-            });
-            if (!res.ok) continue;
-            const data = await res.json();
-            const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (content && content.trim()) {
-              replyText = content.trim();
-              usedProvider = `Gemini (${gm})`;
-              break;
-            }
-          } catch (err) {
-            console.warn(`Gemini ${gm} failed, trying next...`, err);
-          }
-        }
-      }
-
-      if (!replyText) {
-        usedProvider = 'CEO Local Router';
-        replyText = `Command received: "${text}"\n\nUpar "Configure Agents & Gemini" par tap karke apne FreeLLMAPI agents (jitne chahein) ya Gemini 3.5 / 3.0 Flash key add karein.`;
-      }
-
-      localChat.push({ sender: 'CEO', provider: usedProvider, time: now, text: replyText });
-      renderChat();
-    }
-
-    function renderIndexTable() {
-      if (!studioData || !studioData.repo_index) return;
-      const q = document.getElementById('indexSearch').value.toLowerCase();
-      const cat = document.getElementById('categoryFilter').value;
-      const files = studioData.repo_index.files || [];
-
-      const filtered = files.filter(f => {
-        const matchCat = (cat === 'ALL' || f.category === cat);
-        const matchQ = f.path.toLowerCase().includes(q) || f.category.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      document.getElementById('indexTableBody').innerHTML = filtered.map(f => `
-        <tr>
-          <td><code>${f.path}</code></td>
-          <td>${f.category}</td>
-          <td>${f.size_kb} KB</td>
-          <td>${f.indexed_at}</td>
-        </tr>
-      `).join('');
-    }
-
-    async function loadState() {
-      try {
-        const res = await fetch('./studio_state.json?t=' + Date.now());
-        studioData = await res.json();
-
-        document.getElementById('meta').textContent = `CEO: ${studioData.ceo_status} | Updated: ${studioData.last_updated}`;
-        document.getElementById('copyrightBadge').textContent = studioData.copyright_status;
-        document.getElementById('workerCount').textContent = studioData.employees.length;
-
-        const idx = studioData.repo_index || { total_files: 0, categories: {}, files: [] };
-        document.getElementById('indexCount').textContent = idx.total_files;
-
-        const catSum = document.getElementById('categorySummary');
-        const catSelect = document.getElementById('categoryFilter');
-        const currentCat = catSelect.value;
-        catSelect.innerHTML = '<option value="ALL">All Categories</option>' +
-          Object.keys(idx.categories || {}).map(c => `<option value="${c}">${c} (${idx.categories[c]})</option>`).join('');
-        catSelect.value = currentCat || 'ALL';
-
-        catSum.innerHTML = Object.entries(idx.categories || {}).map(([k, v]) => `
-          <div class="card">
-            <div class="dept">${k}</div>
-            <strong style="font-size:20px;">${v} files</strong>
-          </div>
-        `).join('');
-
-        document.getElementById('workersGrid').innerHTML = studioData.employees.map(emp => `
-          <div class="card">
-            <div class="dept">${emp.dept}</div>
-            <div style="display:flex;justify-content:space-between;gap:6px;">
-              <strong>${emp.name}</strong>
-              <span class="status">${emp.status}</span>
-            </div>
-            <div class="role">${emp.role}</div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${emp.progress}%"></div></div>
-            <div class="output">${emp.output}</div>
-          </div>
-        `).join('');
-
-        document.getElementById('logsBox').innerHTML = (studioData.logs || []).map(l => `<div>${l}</div>`).join('');
-
-        renderIndexTable();
-        renderChat();
-      } catch (e) {
-        document.getElementById('meta').textContent = 'Upload repo & enable GitHub Pages to view live state.';
-      }
-    }
-
-    loadSavedKeys();
-    loadState();
-    setInterval(loadState, 8000);
-  </script>
+  }
+  data.ceo_chat_history.push({sender:'CEO', provider:prov, text: reply || 'Add FreeLLMAPI URL or Gemini 3.5/3.0 Flash key above.'}); render();
+}
+function render(){
+  document.getElementById('chat').innerHTML = data.ceo_chat_history.map(m=>`<div style="margin:6px 0"><b>${m.sender} (${m.provider}):</b> ${m.text}</div>`).join('');
+  document.getElementById('workers').innerHTML = (data.employees||[]).map(w=>`<div class="card"><small style="color:#58a6ff">${w.dept}</small><br><b>${w.name}</b><br><small>${w.output}</small></div>`).join('');
+  document.getElementById('fcount').textContent = (data.files||[]).length;
+  document.getElementById('flist').innerHTML = (data.files||[]).map(f=>`<div>${f.path} (${f.size_kb} KB)</div>`).join('');
+}
+fetch('./studio_state.json?t='+Date.now()).then(r=>r.json()).then(d=>{data=d;document.getElementById('meta').textContent='Updated: '+d.last_updated;render();});
+</script>
 </body>
 </html>
