@@ -2,42 +2,109 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evil Factory AI Studio — CEO & Live Index</title>
+<title>Evil Factory AI Studio — Private CEO Hub</title>
 <style>
 body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:0;padding:14px}
 .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-bottom:10px}
-input,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
+input,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0;font-size:13px}
 button{background:#238636;border:none;font-weight:600;cursor:pointer}
+button.sec{background:#1f6feb}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 </style>
 </head>
 <body>
-<h2>Evil Factory AI Studio — CEO & 10 Workers</h2>
-<p id="meta" style="color:#8b949e">Loading studio_state.json...</p>
+<h2>Evil Factory AI Studio — Private CEO Hub</h2>
+<p id="meta" style="color:#8b949e">Connect your Private Repo below or view local state...</p>
+
 <div class="card">
-  <strong>Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash Config</strong><br>
+  <strong>1. Private GitHub Repo Connection (Browser Local Only)</strong><br>
+  <input id="ghUser" placeholder="GitHub Username (e.g. Ishan112)" style="width:48%">
+  <input id="ghRepo" placeholder="Private Repo Name (e.g. evil-factory-remake)" style="width:48%">
+  <input id="ghToken" type="password" placeholder="GitHub Token (ghp_... with repo + workflow)" style="width:100%">
+  <button onclick="saveGH()">Save & Sync Private Repo</button>
+</div>
+
+<div class="card">
+  <strong>2. FreeLLMAPI + Gemini 3.5 / 3.0 Flash Config</strong><br>
   <input id="agUrl" placeholder="FreeLLMAPI URL (https://.../v1/chat/completions)" style="width:100%">
   <input id="agModel" placeholder="FreeLLMAPI Model ID" style="width:48%">
   <input id="gKey" type="password" placeholder="Gemini API Key (AIza...)" style="width:48%">
-  <button onclick="saveCfg()">Save Keys</button>
+  <button onclick="saveAI()">Save AI Keys</button>
 </div>
+
 <div class="card">
   <div id="chat" style="max-height:240px;overflow-y:auto;margin-bottom:8px"></div>
-  <input id="prompt" placeholder="CEO ko command dein..." style="width:72%">
-  <button onclick="askCEO()">Send</button>
+  <input id="prompt" placeholder="CEO ko command dein..." style="width:62%">
+  <button onclick="askCEO()">Live Chat</button>
+  <button class="sec" onclick="triggerAction()">Run Cloud Worker</button>
 </div>
-<h3>AI Studio Workers (10)</h3>
+
+<h3>AI Studio Workers (<span id="wcount">0</span>)</h3>
 <div class="grid" id="workers"></div>
+
 <h3>Indexed Repo Files (<span id="fcount">0</span>)</h3>
 <div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:240px;overflow-y:auto"></div>
+
 <script>
 let data = {ceo_chat_history:[], employees:[], files:[]};
-function saveCfg(){
+
+function loadInputs(){
+  document.getElementById('ghUser').value = localStorage.getItem('gh_user') || 'Ishan112';
+  document.getElementById('ghRepo').value = localStorage.getItem('gh_repo') || '';
+  document.getElementById('ghToken').value = localStorage.getItem('gh_token') || '';
+  document.getElementById('agUrl').value = localStorage.getItem('ag_url') || '';
+  document.getElementById('agModel').value = localStorage.getItem('ag_model') || '';
+  document.getElementById('gKey').value = localStorage.getItem('g_key') || '';
+}
+
+function saveGH(){
+  localStorage.setItem('gh_user', document.getElementById('ghUser').value.trim());
+  localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
+  localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
+  syncPrivateRepo();
+}
+
+function saveAI(){
   localStorage.setItem('ag_url', document.getElementById('agUrl').value.trim());
   localStorage.setItem('ag_model', document.getElementById('agModel').value.trim());
   localStorage.setItem('g_key', document.getElementById('gKey').value.trim());
-  alert('Saved!');
+  alert('AI Keys saved locally!');
 }
+
+async function syncPrivateRepo(){
+  const u = localStorage.getItem('gh_user'), r = localStorage.getItem('gh_repo'), t = localStorage.getItem('gh_token');
+  if(!u || !r || !t) return;
+  try{
+    const res = await fetch(`https://api.github.com/repos/${u}/${r}/contents/dashboard/studio_state.json`, {
+      headers: { 'Authorization': `Bearer ${t}`, 'Accept': 'application/vnd.github.raw+json' }
+    });
+    if(res.ok){
+      data = await res.json();
+      document.getElementById('meta').textContent = `Synced Private Repo (${u}/${r}) • Updated: ${data.last_updated}`;
+      render();
+    }
+  }catch(e){}
+}
+
+async function triggerAction(){
+  const u = localStorage.getItem('gh_user'), r = localStorage.getItem('gh_repo'), t = localStorage.getItem('gh_token');
+  const cmd = document.getElementById('prompt').value.trim();
+  if(!u || !r || !t) return alert('Pehle GitHub Username, Repo Name aur Token save karein.');
+  document.getElementById('prompt').value = '';
+  const res = await fetch(`https://api.github.com/repos/${u}/${r}/actions/workflows/ceo-studio-and-apk.yml/dispatches`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${t}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: 'main', inputs: { ceo_command: cmd } })
+  });
+  if(res.status === 204){
+    data.ceo_chat_history.push({sender:'CEO', provider:'GitHub Actions', text:`Cloud worker triggered for: "${cmd || 'Full Sprint'}". 20 sec baad auto-sync ho jayega.`});
+    render();
+    setTimeout(syncPrivateRepo, 22000);
+  } else {
+    alert('Workflow trigger failed. Check token permissions (repo + workflow) and repo name.');
+  }
+}
+
 async function askCEO(){
   const p = document.getElementById('prompt'); const txt = p.value.trim(); if(!txt) return; p.value='';
   data.ceo_chat_history.push({sender:'You', provider:'Live', text:txt}); render();
@@ -59,13 +126,17 @@ async function askCEO(){
   }
   data.ceo_chat_history.push({sender:'CEO', provider:prov, text: reply || 'Add FreeLLMAPI URL or Gemini 3.5/3.0 Flash key above.'}); render();
 }
+
 function render(){
-  document.getElementById('chat').innerHTML = data.ceo_chat_history.map(m=>`<div style="margin:6px 0"><b>${m.sender} (${m.provider}):</b> ${m.text}</div>`).join('');
+  document.getElementById('chat').innerHTML = (data.ceo_chat_history||[]).map(m=>`<div style="margin:6px 0"><b>${m.sender} (${m.provider}):</b> ${m.text}</div>`).join('');
+  document.getElementById('wcount').textContent = (data.employees||[]).length;
   document.getElementById('workers').innerHTML = (data.employees||[]).map(w=>`<div class="card"><small style="color:#58a6ff">${w.dept}</small><br><b>${w.name}</b><br><small>${w.output}</small></div>`).join('');
   document.getElementById('fcount').textContent = (data.files||[]).length;
   document.getElementById('flist').innerHTML = (data.files||[]).map(f=>`<div>${f.path} (${f.size_kb} KB)</div>`).join('');
 }
-fetch('./studio_state.json?t='+Date.now()).then(r=>r.json()).then(d=>{data=d;document.getElementById('meta').textContent='Updated: '+d.last_updated;render();});
+
+loadInputs();
+syncPrivateRepo();
 </script>
 </body>
 </html>
