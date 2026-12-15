@@ -1,0 +1,86 @@
+name: CEO A-to-Z Studio & Auto-Builder
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'dashboard/studio_state.json'
+  workflow_dispatch:
+    inputs:
+      ceo_command:
+        description: 'Command for CEO'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack Project Folders & Assets
+        run: python3 setup_repo.py
+
+      - name: Run CEO AI (FreeLLMAPI Multi-Agent + Gemini 3.5/3.0 Flash) & Indexer
+        env:
+          FREELLMAPI_AGENTS: ${{ secrets.FREELLMAPI_AGENTS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CEO_USER_PROMPT: ${{ github.event.inputs.ceo_command }}
+        run: |
+          python3 -c '
+          import os, json, urllib.request
+          from datetime import datetime, timezone
+
+          os.makedirs("dashboard", exist_ok=True)
+          files = []
+          for r, dirs, fns in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in {".git", "__pycache__"}]
+              for fn in sorted(fns):
+                  p = os.path.relpath(os.path.join(r, fn), ".")
+                  files.append({"path": p, "size_kb": round(os.path.getsize(p)/1024, 2)})
+
+          cmd = os.getenv("CEO_USER_PROMPT", "").strip()
+          reply = "Repo unpacked & indexed! Ready for commands."
+          g_key = os.getenv("GEMINI_API_KEY", "").strip()
+          agents = json.loads(os.getenv("FREELLMAPI_AGENTS", "[]") or "[]")
+
+          if cmd:
+              for ag in agents:
+                  try:
+                      req = urllib.request.Request(ag["url"], data=json.dumps({"model": ag.get("model","auto"), "messages":[{"role":"user","content":cmd}]}).encode(), headers={"Content-Type":"application/json", **({"Authorization":f"Bearer {ag[\"key\"]}"} if ag.get("key") else {})})
+                      reply = json.loads(urllib.request.urlopen(req, timeout=20).read())["choices"][0]["message"]["content"]
+                      break
+                  except Exception:
+                      pass
+              else:
+                  if g_key:
+                      for gm in ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.0-flash"]:
+                          try:
+                              req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={g_key}", data=json.dumps({"contents":[{"parts":[{"text":cmd}]}]}).encode(), headers={"Content-Type":"application/json"})
+                              reply = json.loads(urllib.request.urlopen(req, timeout=20).read())["candidates"][0]["content"]["parts"][0]["text"]
+                              break
+                          except Exception:
+                              pass
+
+          state = {
+              "ceo_status": "ONLINE_AND_INDEXED",
+              "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+              "total_files": len(files),
+              "files": files,
+              "last_reply": reply
+          }
+          with open("dashboard/studio_state.json", "w") as f:
+              json.dump(state, f, indent=2)
+          '
+
+      - name: Commit All Folders to Repo
+        run: |
+          git config user.name "EvilFactory-CEO-Bot"
+          git config user.email "ceo-bot@users.noreply.github.com"
+          git add .
+          git diff --staged --quiet || git commit -m "chore: auto-unpacked all project folders & indexed repo"
+          git push
+
