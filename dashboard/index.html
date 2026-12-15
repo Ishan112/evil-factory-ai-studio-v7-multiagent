@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evil Factory AI Studio — CEO Hub</title>
+<title>Evil Factory AI Studio — CEO & Live Index</title>
 <style>
 body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:0;padding:14px}
 .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-bottom:10px}
-input,select,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
+input,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
 button{background:#238636;border:none;font-weight:600;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 </style>
@@ -29,7 +29,7 @@ button{background:#238636;border:none;font-weight:600;cursor:pointer}
 <h3>AI Studio Workers (10)</h3>
 <div class="grid" id="workers"></div>
 <h3>Indexed Repo Files (<span id="fcount">0</span>)</h3>
-<div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:220px;overflow-y:auto"></div>
+<div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:240px;overflow-y:auto"></div>
 <script>
 let data = {ceo_chat_history:[], employees:[], files:[]};
 function saveCfg(){

@@ -1,5 +1,6 @@
 import json, os, sys
 from datetime import datetime, timezone
+from indexer import build_repo_index
 from llm.ai_router import CEOAIRouter
 from workers.roster import WORKERS
 
@@ -8,14 +9,7 @@ STATE_PATH = os.path.join(ROOT, "dashboard", "studio_state.json")
 
 def run(cmd=""):
     router = CEOAIRouter()
-    files = []
-    for r, dirs, fns in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in {".git", "__pycache__"}]
-        for fn in sorted(fns):
-            full = os.path.join(r, fn)
-            rel = os.path.relpath(full, ROOT)
-            files.append({"path": rel, "size_kb": round(os.path.getsize(full) / 1024, 2)})
-
+    repo_index = build_repo_index(ROOT)
     history = []
     if os.path.exists(STATE_PATH):
         try:
@@ -23,20 +17,20 @@ def run(cmd=""):
         except Exception:
             pass
     if not history:
-        history = [{"sender": "CEO", "provider": "Studio Core", "time": "Live", "text": "Studio live hai! Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash ready hai."}]
+        history = [{"sender": "CEO", "provider": "Studio Core", "time": "Live", "text": "Studio & Live Indexer active! Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash ready hai."}]
 
     prompt = cmd.strip() or os.getenv("CEO_USER_PROMPT", "").strip()
     if prompt:
         history.append({"sender": "You", "provider": "Prompt", "time": "Now", "text": prompt})
-        res = router.ask(f"You are CEO of Evil Factory Remake ({len(files)} files indexed). Reply concisely.", prompt)
+        res = router.ask(f"You are CEO of Evil Factory Remake ({repo_index['total_files']} files indexed). Reply concisely.", prompt)
         history.append({"sender": "CEO", "provider": res["provider"], "time": "Now", "text": res["reply"]})
 
     state = {
         "ceo_status": "ONLINE_AND_INDEXED",
         "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "total_files": len(files),
+        "total_files": repo_index["total_files"],
         "employees": WORKERS,
-        "files": files,
+        "files": repo_index["files"],
         "ceo_chat_history": history
     }
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
