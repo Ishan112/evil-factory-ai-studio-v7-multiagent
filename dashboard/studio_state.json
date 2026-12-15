@@ -1,7 +1,7 @@
 {
   "ceo_status": "ONLINE_AND_INDEXED",
-  "last_updated": "2026-12-15 19:44 UTC",
-  "total_files": 25,
+  "last_updated": "2026-12-15 19:45 UTC",
+  "total_files": 27,
   "files": [
     {
       "path": ".gitignore",
@@ -50,6 +50,14 @@
     {
       "path": "assets/sprites/player_hero.png",
       "size_kb": 0.1
+    },
+    {
+      "path": "dashboard/index.html",
+      "size_kb": 18.73
+    },
+    {
+      "path": "dashboard/studio_state.json",
+      "size_kb": 2.23
     },
     {
       "path": "scripts/autoload/dlc_manager.gd",
