@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3 uid="uid://boss_kraken_scene_uid"]
+
+[ext_resource type="Script" path="res://scripts/boss_kraken.gd" id="1_kraken_script"]
+[ext_resource type="Texture2D" uid="uid://b6c1234567890" path="res://assets/sprites/boss_kraken.png" id="2_kraken_texture"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kraken"]
+size = Vector2(96, 96)
+
+[node name="BossKraken" type="CharacterBody2D" groups=["boss"]]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_kraken_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_kraken_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_kraken")
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = -54.0
+max_value = 1200.0
+value = 1200.0
+show_percentage = false

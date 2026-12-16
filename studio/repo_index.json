@@ -1,5 +1,5 @@
 {
-  "total_files": 47,
+  "total_files": 51,
   "files": [
     {
       "path": ".github/workflows/build-and-index.yml",
@@ -86,6 +86,10 @@
       "bytes": 1156
     },
     {
+      "path": "scenes/boss_kraken.tscn",
+      "bytes": 915
+    },
+    {
       "path": "scenes/levels/arena_01_foundry.tscn",
       "bytes": 231
     },
@@ -112,6 +116,18 @@
     {
       "path": "scripts/bombs/remote_mine.gd",
       "bytes": 131
+    },
+    {
+      "path": "scripts/boss_kraken.gd",
+      "bytes": 2732
+    },
+    {
+      "path": "scripts/boss_valkyrie.gd",
+      "bytes": 5670
+    },
+    {
+      "path": "scripts/boss_warden.gd",
+      "bytes": 6699
     },
     {
       "path": "scripts/bosses/base_boss.gd",
@@ -159,7 +175,7 @@
     },
     {
       "path": "studio/ceo_activity.log",
-      "bytes": 1249
+      "bytes": 2077
     },
     {
       "path": "studio/indexer.py",
@@ -175,11 +191,11 @@
     },
     {
       "path": "studio/repo_index.json",
-      "bytes": 3415
+      "bytes": 3690
     },
     {
       "path": "studio/roadmap.json",
-      "bytes": 4281
+      "bytes": 4702
     },
     {
       "path": "studio/workers/__init__.py",

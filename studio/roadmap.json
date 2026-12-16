@@ -53,7 +53,8 @@
         "scripts/boss_kraken.gd",
         "scenes/boss_kraken.tscn"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Implemented scripts/boss_kraken.gd and scenes/boss_kraken.tscn for the Mecha-Kraken boss featuring 3 distinct phases, radial bullet bursts, tentacle slap attacks, and an enrage mode at low health."
     },
     {
       "id": 6,
@@ -63,7 +64,8 @@
         "scripts/boss_valkyrie.gd",
         "scripts/boss_warden.gd"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Created Pyro-Valkyrie (boss_valkyrie.gd) with laser sweep, fireballs, and destructible pillars, and Chrono-Warden (boss_warden.gd) with time dilation, rewind mechanics, and time-stop rifts."
     },
     {
       "id": 7,
