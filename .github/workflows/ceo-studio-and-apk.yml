@@ -23,8 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack Studio, Game & Dashboard
-        run: python3 setup_repo.py
+      - name: Unpack Base Project Only If Missing
+        run: |
+          if [ ! -f "project.godot" ]; then
+            python3 setup_repo.py
+          fi
+
 
       - name: Run Autonomous CEO & Indexer
         env:
