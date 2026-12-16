@@ -284,6 +284,18 @@
       "provider": "Studio Core",
       "time": "Now",
       "text": "Logged command: Ceo start dividing the work to the workers."
+    },
+    {
+      "sender": "You",
+      "provider": "Prompt",
+      "time": "Now",
+      "text": "start the work"
+    },
+    {
+      "sender": "CEO",
+      "provider": "Studio Core",
+      "time": "Now",
+      "text": "Logged command: start the work"
     }
   ]
 }
