@@ -1,0 +1,185 @@
+{
+  "total_files": 45,
+  "files": [
+    {
+      "path": ".github/workflows/build-and-index.yml",
+      "bytes": 1994
+    },
+    {
+      "path": ".github/workflows/ceo-studio-and-apk.yml",
+      "bytes": 1229
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 63
+    },
+    {
+      "path": "README.md",
+      "bytes": 46
+    },
+    {
+      "path": "assets/audio/music/boss_arena_loop.wav",
+      "bytes": 44144
+    },
+    {
+      "path": "assets/audio/sfx/bomb_explosion.wav",
+      "bytes": 44144
+    },
+    {
+      "path": "assets/audio/sfx/boss_hit.wav",
+      "bytes": 44144
+    },
+    {
+      "path": "assets/sprites/app_icon.png",
+      "bytes": 360
+    },
+    {
+      "path": "assets/sprites/bomb_classic.png",
+      "bytes": 94
+    },
+    {
+      "path": "assets/sprites/boss_kraken.png",
+      "bytes": 208
+    },
+    {
+      "path": "assets/sprites/player_hero.png",
+      "bytes": 104
+    },
+    {
+      "path": "dashboard/index.html",
+      "bytes": 4139
+    },
+    {
+      "path": "dashboard/studio_state.json",
+      "bytes": 23525
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/assets/boss_cyber_hydra.png",
+      "bytes": 209
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/assets/cyber_abyss_theme.wav",
+      "bytes": 44144
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/dlc_manifest.json",
+      "bytes": 111
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/scenes/arena_dlc_cyber_abyss.tscn",
+      "bytes": 271
+    },
+    {
+      "path": "dlc_packs/dlc_01_cyber_abyss/scripts/cyber_hydra_boss.gd",
+      "bytes": 102
+    },
+    {
+      "path": "export_presets.cfg",
+      "bytes": 890
+    },
+    {
+      "path": "index.html",
+      "bytes": 182
+    },
+    {
+      "path": "project.godot",
+      "bytes": 1109
+    },
+    {
+      "path": "save everycode into somewhere in the repo",
+      "bytes": 2721
+    },
+    {
+      "path": "scenes/levels/arena_01_foundry.tscn",
+      "bytes": 231
+    },
+    {
+      "path": "scenes/ui/main_menu.tscn",
+      "bytes": 170
+    },
+    {
+      "path": "scripts/autoload/dlc_manager.gd",
+      "bytes": 254
+    },
+    {
+      "path": "scripts/autoload/game_state.gd",
+      "bytes": 212
+    },
+    {
+      "path": "scripts/bombs/base_bomb.gd",
+      "bytes": 166
+    },
+    {
+      "path": "scripts/bombs/remote_mine.gd",
+      "bytes": 131
+    },
+    {
+      "path": "scripts/bosses/base_boss.gd",
+      "bytes": 263
+    },
+    {
+      "path": "scripts/bosses/kraken_boss.gd",
+      "bytes": 175
+    },
+    {
+      "path": "scripts/player/player.gd",
+      "bytes": 211
+    },
+    {
+      "path": "scripts/player.gd",
+      "bytes": 6848
+    },
+    {
+      "path": "scripts/ui/main_menu.gd",
+      "bytes": 313
+    },
+    {
+      "path": "setup_repo.py",
+      "bytes": 16449
+    },
+    {
+      "path": "store_assets/play_store_listing.md",
+      "bytes": 116
+    },
+    {
+      "path": "studio/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "studio/ceo.py",
+      "bytes": 8299
+    },
+    {
+      "path": "studio/ceo_activity.log",
+      "bytes": 575
+    },
+    {
+      "path": "studio/indexer.py",
+      "bytes": 624
+    },
+    {
+      "path": "studio/llm/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "studio/llm/ai_router.py",
+      "bytes": 2168
+    },
+    {
+      "path": "studio/repo_index.json",
+      "bytes": 3291
+    },
+    {
+      "path": "studio/roadmap.json",
+      "bytes": 3978
+    },
+    {
+      "path": "studio/workers/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "studio/workers/roster.py",
+      "bytes": 1473
+    }
+  ]
+}
