@@ -31,7 +31,8 @@
         "scripts/bomb.gd",
         "scenes/bomb.tscn"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Implemented bomb entity with slide friction, accelerating fuse blink warning, hit-stop freeze effect (0.04s), and blast radius damage system."
     },
     {
       "id": 4,
@@ -41,7 +42,8 @@
         "scripts/bullet_pool.gd",
         "scripts/bullet.gd"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Implemented zero-allocation 400-bullet pool system with Bullet and BulletPool scripts optimized for 120 FPS portrait gameplay."
     },
     {
       "id": 5,
