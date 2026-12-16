@@ -1,6 +1,6 @@
 {
   "ceo_status": "ONLINE_AND_INDEXED",
-  "last_updated": "2026-12-16T04:41:52.818Z",
+  "last_updated": "2026-12-16T04:43:15.424Z",
   "total_files": 39,
   "employees": [
     {
@@ -346,6 +346,16 @@
       "sender": "CEO",
       "provider": "Gemini (gemini-3.5-flash)",
       "text": "Order acknowledged. Execution pipeline locked in:\n\n---\n\n### **Phase 1: Combat Core Architecture (120 FPS Target)**\n1. **Hitbox / Hurtbox System**: \n   - `Area2D` based optimized collision layers (`Player_Hurtbox`, `Enemy_Hitbox`, etc.).\n   - Frame-perfect hit detection optimized for high refresh rates.\n2. **Modular Weapon Data**:\n   - `WeaponResource.gd` (Dynamite, Flamethrower, Laser Rifle).\n   - Dynamic cooldowns, ammo management, and weapon swapping.\n3. **Player Evade & i-Frames**:\n   - Touch/Joystick dodge mechanics with invincible frames.\n\n---\n\n### **Phase 2: Boss AI FSM (Finite State Machine)**\n1. **State Machine Framework**:\n   - Class-based FSM: `IdleState`, `TelegraphState`, `AttackState`, `PhaseShiftState`, `StunnedState`.\n2. **Pattern & Phase Controller**:\n   - Pattern sequence engine tailored for top-down bullet-hell encounters.\n3. **DLC Compatibility**:\n   - Isolated FSM structure so future modular `.pck` bosses link cleanly.\n\n---\n\n**Step 1 execute kar rahe hain**: Pehle **Combat System** ke foundational scripts (`hitbox.gd`, `hurtbox.gd`, `weapon_base.gd`) setup karenge.\n\nKya main Combat System ka base structure Code push karu?"
+    },
+    {
+      "sender": "You",
+      "provider": "Phone Bridge",
+      "text": "Art and level design kero"
+    },
+    {
+      "sender": "CEO",
+      "provider": "Gemini (gemini-3.5-flash)",
+      "text": "Copy that. **Evil Factory Mobile Remake** ke Art Direction aur Level Design architecture ko initial phase se lock aur setup karte hain. \n\nTarget: **Godot 4.3, 120 FPS Mobile Optimization, Modular `.pck` ready.**\n\n---\n\n### 🎨 1. Art Direction & Visual Pipeline\n* **Style:** 16-bit Retro Cyberpunk / Arcade Boss-Rush (Neon Highlights + Dark Industrial Bunkers).\n* **Godot 4.3 Engine Setup:**\n  * **Rendering:** Mobile Vulkan / Forward+ (Lightweight 2D pipeline).\n  * **Sprite Atlases:** Single 2048x2048 Texture Atlas per chapter (Draw calls minimize karne ke liye).\n  * **VFX & Lighting:** `CanvasItem` 2D Lights + HDR Glow via `WorldEnvironment` (120 FPS locked).\n\n---\n\n### 📐 2. Level Design Architecture (Modular Arena System)\n* **TileMap System:** Godot 4.3 ka new **`TileMapLayer`** (Performance-friendly rendering).\n* **Standard Arena Canvas:**\n  * **Viewport:** 16:9 Vertical/Horizontal Adaptive (Base resolution: `360x640` or `720x1280` integer scaled).\n  * **Layout:** Grid-based 32x32 pixel tiles (Clear boundaries, dynamic hazard spawns).\n* **Modular DLC Setup (`.pck`):**\n  * Har level/boss arena ek standalone `.tscn` + `.pck` export container banega.\n\n---\n\n### 🚀 Immediate Next Action Items:\n\n1. **`Arena_Base.tscn` Blueprint:** Standardized floor, boundary collisions, player spawn, boss entry trigger.\n2. **TileMap Setup:** Wall/Floor tileset with occlusion layers for 2D lighting.\n3. **Boss #1 Arena Prototype:** Cobra/Kraken Mech Room Design.\n\nBatao, sabse pehle **TileMapLayer Atlas setup** karein ya **Boss 1 Arena ka Base `.tscn` blueprint** generate karein?"
     }
   ]
 }
