@@ -1,0 +1,65 @@
+name: Autonomous Game Studio A-to-Z
+
+on:
+  push:
+    branches: [ "main" ]
+    paths-ignore:
+      - 'studio/roadmap.json'
+      - 'studio/repo_index.json'
+      - 'studio/ceo_activity.log'
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ceo-build-and-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Latest Main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Autonomous CEO & Workers
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 studio/ceo.py
+
+      - name: Commit & Push Generated Game Code (Rebase-Safe)
+        run: |
+          git config user.name "Autonomous-CEO-Bot"
+          git config user.email "ceo-bot@users.noreply.github.com"
+          git add .
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git commit -m "feat(studio): autonomous A-to-Z build step"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+      - name: Build Android APK (Godot 4.3)
+        if: hashFiles('project.godot') != ''
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Export Debug APK
+        if: hashFiles('project.godot') != ''
+        run: |
+          mkdir -p ~/.android build
+          keytool -genkey -v -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" || true
+          godot --headless --export-debug "Android" build/evil-factory-remake.apk || true
+
+      - name: Upload Playable APK Artifact
+        if: hashFiles('build/evil-factory-remake.apk') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: EvilFactoryRemake-Android-APK
+          path: build/evil-factory-remake.apk
