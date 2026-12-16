@@ -36,6 +36,9 @@ def log(msg: str):
     with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(line + "\n")
 
+# Valid Gemini API model IDs (No Gemini 2.5)
+MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+
 def call_gemini(prompt: str) -> str:
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY secret missing in GitHub Actions!")
@@ -48,17 +51,31 @@ def call_gemini(prompt: str) -> str:
     }
     data = json.dumps(payload).encode("utf-8")
     last_err = None
+
     for model in MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
-        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
-                return res["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception as e:
-            last_err = e
-            log(f"Model {model} failed ({e}), trying fallback...")
+        # Retry up to 3 times per model if 503/429 temporary overload happens
+        for attempt in range(3):
+            req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                    return res["candidates"][0]["content"]["parts"][0]["text"]
+            except urllib.error.HTTPError as e:
+                last_err = e
+                if e.code in (429, 500, 502, 503, 504):
+                    wait = (attempt + 1) * 4
+                    log(f"Model {model} returned {e.code}, retrying in {wait}s...")
+                    time.sleep(wait)
+                    continue
+                log(f"Model {model} failed ({e}), switching model...")
+                break
+            except Exception as e:
+                last_err = e
+                log(f"Model {model} error ({e}), switching model...")
+                break
     raise RuntimeError(f"All Gemini models failed: {last_err}")
+
 
 def load_or_init_roadmap():
     if not ROADMAP_FILE.exists():
