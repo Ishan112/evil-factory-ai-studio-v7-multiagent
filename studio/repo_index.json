@@ -1,5 +1,5 @@
 {
-  "total_files": 51,
+  "total_files": 55,
   "files": [
     {
       "path": ".github/workflows/build-and-index.yml",
@@ -43,7 +43,7 @@
     },
     {
       "path": "dashboard/index.html",
-      "bytes": 4139
+      "bytes": 12158
     },
     {
       "path": "dashboard/studio_state.json",
@@ -82,6 +82,10 @@
       "bytes": 2721
     },
     {
+      "path": "scenes/arena.tscn",
+      "bytes": 3453
+    },
+    {
       "path": "scenes/bomb.tscn",
       "bytes": 1156
     },
@@ -96,6 +100,10 @@
     {
       "path": "scenes/ui/main_menu.tscn",
       "bytes": 170
+    },
+    {
+      "path": "scripts/arena.gd",
+      "bytes": 1696
     },
     {
       "path": "scripts/autoload/dlc_manager.gd",
@@ -146,6 +154,14 @@
       "bytes": 2391
     },
     {
+      "path": "scripts/hud.gd",
+      "bytes": 1808
+    },
+    {
+      "path": "scripts/pixel_sprite_factory.gd",
+      "bytes": 3866
+    },
+    {
       "path": "scripts/player/player.gd",
       "bytes": 211
     },
@@ -171,11 +187,11 @@
     },
     {
       "path": "studio/ceo.py",
-      "bytes": 8299
+      "bytes": 8821
     },
     {
       "path": "studio/ceo_activity.log",
-      "bytes": 2077
+      "bytes": 3111
     },
     {
       "path": "studio/indexer.py",
@@ -191,11 +207,11 @@
     },
     {
       "path": "studio/repo_index.json",
-      "bytes": 3690
+      "bytes": 3985
     },
     {
       "path": "studio/roadmap.json",
-      "bytes": 4702
+      "bytes": 5054
     },
     {
       "path": "studio/workers/__init__.py",

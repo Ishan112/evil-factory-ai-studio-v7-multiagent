@@ -76,7 +76,8 @@
         "scripts/arena.gd",
         "scripts/hud.gd"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Implemented arena scene, arena controller script, and HUD script with responsive touch controls, boss health bar, 60/120 FPS toggle, and game over/victory flows for the Evil Factory mobile spiritual successor."
     },
     {
       "id": 8,
@@ -85,7 +86,8 @@
       "files": [
         "scripts/pixel_sprite_factory.gd"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Created scripts/pixel_sprite_factory.gd for procedural retro pixel-art ImageTexture generation in Godot 4.3"
     },
     {
       "id": 9,
