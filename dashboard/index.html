@@ -1,71 +1,274 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evil Factory AI Studio — CEO & Live Index</title>
-<style>
-body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:0;padding:14px}
-.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-bottom:10px}
-input,button{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;margin:4px 0}
-button{background:#238636;border:none;font-weight:600;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evil Factory 3D AI Studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #070913; color: #e2e8f0; overflow: hidden; touch-action: none; }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+    .hud-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(11, 15, 29, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px; padding: 8px 12px;
+    }
+    .hud-top h1 { font-size: 14px; color: #38bdf8; }
+    .hud-top p { font-size: 10px; color: #94a3b8; }
+    .stats { display: flex; gap: 8px; }
+    .pill { background: #1e293b; border-radius: 6px; padding: 4px 8px; text-align: center; }
+    .pill b { display: block; font-size: 13px; color: #4ade80; }
+    .pill span { font-size: 9px; color: #94a3b8; text-transform: uppercase; }
+    .hud-left {
+      position: fixed; top: 76px; left: 10px; width: 175px; z-index: 10;
+      background: rgba(11, 15, 29, 0.85); border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 10px; padding: 10px; font-size: 11px; max-height: 60vh; overflow-y: auto;
+    }
+    .sec { font-size: 10px; font-weight: 700; color: #c084fc; margin-bottom: 6px; text-transform: uppercase; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 6px; margin-bottom: 5px; background: #1e293b; border-radius: 5px;
+      border-left: 3px solid #64748b;
+    }
+    .row.done { border-left-color: #4ade80; }
+    .row.active { border-left-color: #facc15; }
+    .hud-bottom {
+      position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 10;
+      background: rgba(11, 15, 29, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11px;
+    }
+    .btn { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; }
+    #worker-card {
+      position: fixed; top: 76px; right: 10px; width: 165px; z-index: 12;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid #38bdf8;
+      border-radius: 10px; padding: 10px; display: none; font-size: 11px;
+    }
+  </style>
 </head>
 <body>
-<h2>Evil Factory AI Studio — CEO & 10 Workers</h2>
-<p id="meta" style="color:#8b949e">Loading studio_state.json...</p>
-<div class="card">
-  <strong>Multi-Agent FreeLLMAPI + Gemini 3.5/3.0 Flash Config</strong><br>
-  <input id="agUrl" placeholder="FreeLLMAPI URL (https://.../v1/chat/completions)" style="width:100%">
-  <input id="agModel" placeholder="FreeLLMAPI Model ID" style="width:48%">
-  <input id="gKey" type="password" placeholder="Gemini API Key (AIza...)" style="width:48%">
-  <button onclick="saveCfg()">Save Keys</button>
-</div>
-<div class="card">
-  <div id="chat" style="max-height:240px;overflow-y:auto;margin-bottom:8px"></div>
-  <input id="prompt" placeholder="CEO ko command dein..." style="width:72%">
-  <button onclick="askCEO()">Send</button>
-</div>
-<h3>AI Studio Workers (10)</h3>
-<div class="grid" id="workers"></div>
-<h3>Indexed Repo Files (<span id="fcount">0</span>)</h3>
-<div class="card" id="flist" style="font-family:monospace;font-size:12px;max-height:240px;overflow-y:auto"></div>
-<script>
-let data = {ceo_chat_history:[], employees:[], files:[]};
-function saveCfg(){
-  localStorage.setItem('ag_url', document.getElementById('agUrl').value.trim());
-  localStorage.setItem('ag_model', document.getElementById('agModel').value.trim());
-  localStorage.setItem('g_key', document.getElementById('gKey').value.trim());
-  alert('Saved!');
-}
-async function askCEO(){
-  const p = document.getElementById('prompt'); const txt = p.value.trim(); if(!txt) return; p.value='';
-  data.ceo_chat_history.push({sender:'You', provider:'Live', text:txt}); render();
-  let reply = '', prov = 'CEO Core';
-  const u = localStorage.getItem('ag_url'), m = localStorage.getItem('ag_model')||'auto', gk = localStorage.getItem('g_key');
-  if(u){
-    try{
-      const r = await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m,messages:[{role:'user',content:txt}]})});
-      const j = await r.json(); reply = j.choices[0].message.content; prov = 'FreeLLMAPI ('+m+')';
-    }catch(e){}
-  }
-  if(!reply && gk){
-    for(const gm of ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.0-flash']){
-      try{
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${gk}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:txt}]}]})});
-        const j = await r.json(); reply = j.candidates[0].content.parts[0].text; prov = 'Gemini ('+gm+')'; break;
-      }catch(e){}
+  <div id="canvas-container"></div>
+
+  <div class="hud-top">
+    <div>
+      <h1>EVIL FACTORY 3D STUDIO</h1>
+      <p id="sync-status">Ready • Tap workers to inspect</p>
+    </div>
+    <div class="stats">
+      <div class="pill"><b id="stat-progress">0%</b><span>Ready</span></div>
+      <div class="pill"><b id="stat-levels">0/5</b><span>Bosses</span></div>
+      <div class="pill"><b id="stat-files">0</b><span>Files</span></div>
+    </div>
+  </div>
+
+  <div class="hud-left">
+    <div class="sec">Levels & Bosses</div>
+    <div id="levels-list"></div>
+  </div>
+
+  <div id="worker-card">
+    <h3 id="wc-name" style="color:#38bdf8;margin-bottom:4px;"></h3>
+    <div id="wc-role" style="color:#94a3b8;font-size:10px;margin-bottom:6px;"></div>
+    <div id="wc-task" style="color:#f8fafc;line-height:1.3;"></div>
+  </div>
+
+  <div class="hud-bottom">
+    <div id="ceo-ticker" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[CEO] 3D Command Floor Active</div>
+    <button class="btn" onclick="syncNow()">Sync</button>
+  </div>
+
+  <script>
+    const REPO_OWNER = "Ishan112";
+    const REPO_NAME = "evil-factory-ai-studio-v7-multiagent";
+
+    // 1. Setup 3D Scene (Classic THREE global - works everywhere)
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070913);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 16, 21);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    document.getElementById("canvas-container").appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2.1;
+
+    scene.add(new THREE.AmbientLight(0x94a3b8, 1.3));
+    const pLight = new THREE.PointLight(0x38bdf8, 4, 30);
+    pLight.position.set(0, 6, 0);
+    scene.add(pLight);
+
+    scene.add(new THREE.GridHelper(32, 32, 0x1e293b, 0x0f172a));
+
+    // CEO Center Desk + Ring
+    const ceoDesk = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.0, 2.3, 0.7, 8),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a })
+    );
+    ceoDesk.position.y = 0.35;
+    scene.add(ceoDesk);
+
+    const ceoBot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 0.5, 1.3, 12),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+    );
+    ceoBot.position.y = 1.25;
+    scene.add(ceoBot);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.3, 0.06, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 2.4;
+    scene.add(ring);
+
+    // 10 AI Workers
+    const WORKERS = [
+      { id: "architect_agent", name: "Architect AI", role: "Godot Config & APK", color: 0x38bdf8 },
+      { id: "gameplay_agent", name: "Gameplay AI", role: "120Hz Player & Touch", color: 0x4ade80 },
+      { id: "weapons_agent", name: "Weapons AI", role: "Bombs & Hit-Stop", color: 0xfacc15 },
+      { id: "systems_agent", name: "Systems AI", role: "Bullet Pooler", color: 0xa855f7 },
+      { id: "boss_agent_1", name: "Boss AI 1", role: "Mecha-Kraken", color: 0xf43f5e },
+      { id: "boss_agent_2", name: "Boss AI 2", role: "Valkyrie & Warden", color: 0xfb7185 },
+      { id: "arena_ui_agent", name: "Arena UI AI", role: "HUD & Controls", color: 0x2dd4bf },
+      { id: "pixel_art_agent", name: "Pixel Art AI", role: "Procedural Sprites", color: 0xf97316 },
+      { id: "audio_synth_agent", name: "Audio AI", role: "140 BPM Synthwave", color: 0xc084fc },
+      { id: "qa_auditor_agent", name: "FQA AI", role: "Hitbox & 120 FPS QA", color: 0x22d3ee }
+    ];
+
+    const nodes = [];
+    WORKERS.forEach((w, i) => {
+      const a = (i / WORKERS.length) * Math.PI * 2;
+      const x = Math.cos(a) * 9;
+      const z = Math.sin(a) * 9;
+
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.lookAt(0, 0, 0);
+
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.6, 1.0), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      desk.position.y = 0.3;
+      g.add(desk);
+
+      const bot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.38, 1.0, 10),
+        new THREE.MeshStandardMaterial({ color: w.color, emissive: w.color, emissiveIntensity: 0.4 })
+      );
+      bot.position.set(0, 0.9, -0.5);
+      bot.userData = { idx: i };
+      desk.userData = { idx: i };
+      g.add(bot);
+
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), new THREE.MeshBasicMaterial({ color: w.color }));
+      scene.add(orb);
+
+      scene.add(g);
+      nodes.push({ meta: w, bot, orb, pos: new THREE.Vector3(x, 1.2, z), status: "ACTIVE", task: "Working on " + w.role, off: i * 0.6 });
+    });
+
+    // Tap to inspect worker
+    const ray = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    window.addEventListener("pointerdown", (e) => {
+      if (e.target.tagName !== "CANVAS") return;
+      ptr.x = (e.clientX / window.innerWidth) * 2 - 1;
+      ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      ray.setFromCamera(ptr, camera);
+      const hits = ray.intersectObjects(scene.children, true);
+      for (const h of hits) {
+        if (h.object.userData && h.object.userData.idx !== undefined) {
+          const n = nodes[h.object.userData.idx];
+          document.getElementById("worker-card").style.display = "block";
+          document.getElementById("wc-name").textContent = n.meta.name;
+          document.getElementById("wc-role").textContent = n.meta.role;
+          document.getElementById("wc-task").textContent = n.task;
+          break;
+        }
+      }
+    });
+
+    async function fetchJson(path) {
+      const r1 = await fetch("../" + path + "?t=" + Date.now()).catch(() => null);
+      if (r1 && r1.ok) return await r1.json();
+      const tok = localStorage.getItem("gh_studio_token") || "";
+      const headers = { Accept: "application/vnd.github.v3.raw" };
+      if (tok) headers.Authorization = "Bearer " + tok;
+      const r2 = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}?ref=main&t=${Date.now()}`, { headers });
+      if (!r2.ok) throw new Error("HTTP " + r2.status);
+      return await r2.json();
     }
-  }
-  data.ceo_chat_history.push({sender:'CEO', provider:prov, text: reply || 'Add FreeLLMAPI URL or Gemini 3.5/3.0 Flash key above.'}); render();
-}
-function render(){
-  document.getElementById('chat').innerHTML = data.ceo_chat_history.map(m=>`<div style="margin:6px 0"><b>${m.sender} (${m.provider}):</b> ${m.text}</div>`).join('');
-  document.getElementById('workers').innerHTML = (data.employees||[]).map(w=>`<div class="card"><small style="color:#58a6ff">${w.dept}</small><br><b>${w.name}</b><br><small>${w.output}</small></div>`).join('');
-  document.getElementById('fcount').textContent = (data.files||[]).length;
-  document.getElementById('flist').innerHTML = (data.files||[]).map(f=>`<div>${f.path} (${f.size_kb} KB)</div>`).join('');
-}
-fetch('./studio_state.json?t='+Date.now()).then(r=>r.json()).then(d=>{data=d;document.getElementById('meta').textContent='Updated: '+d.last_updated;render();});
-</script>
+
+    async function syncNow() {
+      try {
+        const roadmap = await fetchJson("studio/roadmap.json");
+        const idxData = await fetchJson("studio/repo_index.json").catch(() => ({ total_files: 0 }));
+        const tasks = roadmap.tasks || [];
+        const done = tasks.filter(t => t.status === "DONE").length;
+        document.getElementById("stat-progress").textContent = tasks.length ? Math.round((done / tasks.length) * 100) + "%" : "0%";
+        document.getElementById("stat-files").textContent = idxData.total_files || 0;
+        document.getElementById("sync-status").textContent = "LIVE • " + new Date().toLocaleTimeString();
+
+        tasks.forEach(t => {
+          const n = nodes.find(x => x.meta.id === t.worker);
+          if (n) { n.status = t.status; n.task = t.goal; }
+        });
+        const act = tasks.find(t => t.status !== "DONE");
+        document.getElementById("ceo-ticker").textContent = act ? `[CEO] Task #${act.id} -> ${act.worker}: ${act.goal}` : "[CEO] All A-to-Z Tasks DONE!";
+        renderLevels(tasks);
+      } catch (e) {
+        document.getElementById("sync-status").textContent = "3D Demo Mode (Open via GitHub Pages)";
+        renderLevels([]);
+      }
+    }
+
+    function renderLevels(tasks) {
+      const ok = (id) => tasks.some(t => t.id === id && t.status === "DONE");
+      const lvls = [
+        ["Mecha-Kraken", ok(5) ? "done" : "active"],
+        ["Pyro-Valkyrie", ok(6) ? "done" : ""],
+        ["Chrono-Warden", ok(6) ? "done" : ""],
+        ["DLC Boss Rush", ok(10) ? "done" : ""],
+        ["QA & APK Build", ok(11) ? "done" : ""]
+      ];
+      document.getElementById("stat-levels").textContent = lvls.filter(l => l[1] === "done").length + "/5";
+      document.getElementById("levels-list").innerHTML = lvls.map(l => `<div class="row ${l[1]}"><span>${l[0]}</span><b>${(l[1] || "WAIT").toUpperCase()}</b></div>`).join("");
+    }
+
+    syncNow();
+    setInterval(syncNow, 15000);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      ring.rotation.z = t * 1.5;
+      nodes.forEach(n => {
+        if (n.status === "DONE") {
+          n.orb.position.set(n.pos.x + Math.cos(t * 2 + n.off) * 0.4, 2.0, n.pos.z + Math.sin(t * 2 + n.off) * 0.4);
+        } else {
+          const p = (Math.sin(t * 2.2 + n.off) + 1) * 0.5;
+          n.orb.position.lerpVectors(new THREE.Vector3(0, 1.4, 0), n.pos, p);
+          n.orb.position.y += Math.sin(p * Math.PI) * 1.5;
+          n.bot.position.y = 0.9 + Math.abs(Math.sin(t * 7 + n.off)) * 0.08;
+        }
+      });
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
 </body>
 </html>
