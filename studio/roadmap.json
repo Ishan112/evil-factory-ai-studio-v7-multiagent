@@ -96,7 +96,8 @@
       "files": [
         "scripts/synth_audio_engine.gd"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Implemented procedural 140 BPM dark synthwave music loop and retro SFX audio engine using AudioStreamGenerator in Godot 4.3."
     },
     {
       "id": 10,
@@ -106,7 +107,8 @@
         "scripts/dlc_manager.gd",
         "data/dlc_boss_rush_ex.json"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Created data/dlc_boss_rush_ex.json with Boss Rush Survival Mode & 2 secret nightmare bosses, and updated scripts/dlc_manager.gd to manage DLC loading and mode state."
     },
     {
       "id": 11,

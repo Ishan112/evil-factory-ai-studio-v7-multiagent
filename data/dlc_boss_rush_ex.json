@@ -1,0 +1,78 @@
+{
+  "dlc_id": "dlc_boss_rush_ex",
+  "title": "Boss Rush Nightmare EX",
+  "version": "1.0.0",
+  "description": "Survival Mode featuring intense boss waves and 2 secret nightmare encounters!",
+  "is_unlocked": true,
+  "mode": "boss_rush",
+  "settings": {
+    "health_multiplier": 1.5,
+    "speed_multiplier": 1.25,
+    "score_multiplier": 2.5,
+    "time_limit_per_wave": 60
+  },
+  "secret_bosses": [
+    {
+      "id": "boss_nightmare_kraken",
+      "name": "Nightmare Kraken EX",
+      "hp": 2500,
+      "speed": 180.0,
+      "phases": 3,
+      "attacks": ["tentacle_slam", "ink_spray", "dark_laser", "abyssal_vortex"],
+      "color_tint": "#800040",
+      "dialogue": "THE ABYSS CONSUMES ALL HEROES!"
+    },
+    {
+      "id": "boss_cyber_hydra_overlord",
+      "name": "Cyber Hydra Overlord",
+      "hp": 3500,
+      "speed": 210.0,
+      "phases": 4,
+      "attacks": ["plasma_breath", "hyper_beam", "drone_swarm", "overclock_burst"],
+      "color_tint": "#00ffcc",
+      "dialogue": "SYSTEM OVERRIDE: ERADICATION INITIALIZED."
+    }
+  ],
+  "waves": [
+    {
+      "wave_number": 1,
+      "boss_id": "boss_kraken",
+      "hp_modifier": 1.0,
+      "arena_bg": "foundry",
+      "is_secret": false
+    },
+    {
+      "wave_number": 2,
+      "boss_id": "boss_warden",
+      "hp_modifier": 1.2,
+      "arena_bg": "foundry",
+      "is_secret": false
+    },
+    {
+      "wave_number": 3,
+      "boss_id": "boss_valkyrie",
+      "hp_modifier": 1.4,
+      "arena_bg": "cyber",
+      "is_secret": false
+    },
+    {
+      "wave_number": 4,
+      "boss_id": "boss_nightmare_kraken",
+      "hp_modifier": 1.8,
+      "arena_bg": "abyss",
+      "is_secret": true
+    },
+    {
+      "wave_number": 5,
+      "boss_id": "boss_cyber_hydra_overlord",
+      "hp_modifier": 2.5,
+      "arena_bg": "cyber_nightmare",
+      "is_secret": true
+    }
+  ],
+  "rewards": {
+    "completion_trophy": "trophy_nightmare_master",
+    "unlocked_skin": "skin_cyber_hero",
+    "bonus_gold": 10000
+  }
+}
