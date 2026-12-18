@@ -17,13 +17,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Android Debug Keystore
+      - name: Link Godot Templates & Setup Debug Keystore
         run: |
-          mkdir -p ~/.android build
-          keytool -genkey -v -keystore ~/.android/debug.keystore \
+          mkdir -p "$HOME/.local/share/godot" "$HOME/.config/godot" "$HOME/.android" build
+          # Link pre-installed export templates from /root to GitHub runner HOME
+          if [ -d /root/.local/share/godot/export_templates ] && [ ! -e "$HOME/.local/share/godot/export_templates" ]; then
+            ln -s /root/.local/share/godot/export_templates "$HOME/.local/share/godot/export_templates"
+          fi
+          # Copy editor settings (contains Android SDK & Java paths)
+          if [ -f /root/.config/godot/editor_settings-4.3.tres ]; then
+            cp /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/editor_settings-4.3.tres"
+          fi
+          # Create debug keystore
+          keytool -genkey -v -keystore "$HOME/.android/debug.keystore" \
             -storepass android -alias androiddebugkey -keypass android \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US" || true
+          # Explicitly configure keystore & Java/Android paths for headless Godot 4.3
+          JAVA_PATH=$(dirname $(dirname $(readlink -f $(which java))))
+          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
+          touch "$SETTINGS"
+          if ! grep -q '^\[resource\]' "$SETTINGS"; then
+            echo '[gd_resource type="EditorSettings" format=3]' > "$SETTINGS"
+            echo '' >> "$SETTINGS"
+            echo '[resource]' >> "$SETTINGS"
+          fi
+          echo "export/android/java_sdk_path = \"$JAVA_PATH\"" >> "$SETTINGS"
+          echo "export/android/android_sdk_path = \"$SDK_PATH\"" >> "$SETTINGS"
+          echo "export/android/debug_keystore = \"$HOME/.android/debug.keystore\"" >> "$SETTINGS"
+          echo "export/android/debug_keystore_user = \"androiddebugkey\"" >> "$SETTINGS"
+          echo "export/android/debug_keystore_pass = \"android\"" >> "$SETTINGS"
 
       - name: Export Android Debug APK
         run: |
