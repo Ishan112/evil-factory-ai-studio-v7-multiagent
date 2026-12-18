@@ -117,7 +117,8 @@
       "files": [
         "scripts/qa_debug_overlay.gd"
       ],
-      "status": "PENDING"
+      "status": "DONE",
+      "summary": "Implement QA debug overlay for monitoring 120 FPS performance, player hurtbox fairness, and delta-time safety verification in Godot 4.3."
     }
   ]
 }
